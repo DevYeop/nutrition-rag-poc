@@ -4,6 +4,24 @@
 
 ![영양·건강 자료 검색 데스크톱 화면](docs/images/chat-desktop.png)
 
+## 오늘의 강의 · 세션 로그인과 원문 조회
+
+아이디·비밀번호로 로그인하면 Streamlit 서버 세션에 사용자 ID가 생깁니다. 앱은 해당 사용자의 대화만 Neon에서 읽습니다. 질문 벡터로 가까운 청크를 찾고, 그 행의 원문과 출처를 답변에 사용합니다.
+
+```mermaid
+flowchart LR
+    L["아이디·비밀번호"] --> S["Streamlit 로그인 세션 · 사용자 ID"]
+    S <-->|"내 대화 조회·저장"| H[("Neon · 대화 기록")]
+    S --> Q["질문"]
+    Q --> V["질문 벡터로 유사한 청크 검색"]
+    V --> I["후보 청크 ID"]
+    I --> B["Neon에서 청크 원문·출처 읽기"]
+    B --> A["근거 검수 · 답변과 출처"]
+```
+
+[전체 Mermaid, 테이블 캡처, SQL 실습](docs/session-rag-lesson.md)
+
+
 ## 주요 흐름
 
 - **문서 준비** — 공식 공개자료를 내려받아 청크로 나누고, 스캔 PDF와 이미지는 OpenAI SDK로 OCR합니다.
@@ -34,10 +52,12 @@ python -m pip install -r requirements-ingest.txt
 python -X utf8 collect.py
 python -X utf8 ingest.py init
 python -X utf8 ingest.py load
+python -X utf8 accounts.py student_a
+python -X utf8 accounts.py student_b
 python -m streamlit run app.py
 ```
 
-`ingest.py init`과 `load`는 새 DB를 준비하거나 원본을 갱신할 때 사용합니다. 자료가 이미 적재돼 있으면 앱만 띄울 수 있습니다. 정확한 환경변수, 데이터 갱신, OCR 검수 방법은 [운영 안내](docs/operations.md)에 있습니다.
+`ingest.py init`은 기존 DB에도 로그인과 채팅 테이블을 추가합니다. 공공데이터가 이미 적재되어 있으면 `collect.py`와 `ingest.py load`를 건너뜁니다. 운영자가 `accounts.py`로 실습 계정을 만들고, 비밀번호는 프롬프트에 입력합니다. 정확한 환경변수와 운영 절차는 [운영 안내](docs/operations.md)에 있습니다.
 
 ## 문서
 
